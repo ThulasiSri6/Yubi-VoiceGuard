@@ -53,7 +53,7 @@ Measured on **Windows 11 (`Python 3.14.6`, 8-core CPU, SQLite WAL)** via `python
 ## 7. Trade-Off Analysis & Scalability Limits
 SQLite WAL prioritizes zero-infrastructure deployment over horizontal write scaling. At **10x load (`1,000,000 calls/day`, ~`115.7 calls/sec` peak)**, SQLite's single-writer lock across multi-worker processes and per-call TF-IDF vectorization become bottlenecks. Remediation: swap in `PostgresAuditRepository` behind `AuditRepository` with partitioned tables, connection pooling, and stateless FastAPI replicas using `/v1/audit/batch`.
 
-## 8. AI Assistance Audit Log (Mandatory)
+## 8. AI Assistance Audit Log 
 - **Tools Used:** Antigravity and ChatGPT.
 - **Diagnosed Bugs & Fixes:**
   1. **Obfuscation Ordering:** `_SPACED_LETTERS_RE` in `normalizer.py` initially matched only `[a-zA-Z]` before leetspeak translation, missing `"0.T.P."`. Fixed with `(?<![a-zA-Z0-9])` boundaries and `alpha_count >= 2` so `"1.0.0"` stays intact while `"0.T.P."` normalizes to `"otp."`.
