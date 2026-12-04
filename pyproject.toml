@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "yubi-voiceguard"
+version = "0.1.0"
+description = "Layered, fail-closed AI Voice Agent Safety & Invariant Verification framework targeting 100k calls/day."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi==0.165.1",
+    "uvicorn==0.55.0",
+    "pydantic==2.14.4",
+    "scikit-learn==1.9.1",
+    "numpy==2.5.5",
+    "scipy==1.18.1",
+    "orjson==3.13.0",
+    "httpx==0.29.0",
+    "pytest==9.2.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"
+
