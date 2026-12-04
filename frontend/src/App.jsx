@@ -114,9 +114,11 @@ export default function App() {
   const [statusNotice, setStatusNotice] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [refreshing, setRefreshing] = useState(false)
 
   async function apiFetch(path, options = {}) {
     const res = await fetch(`${API_BASE}${path}`, {
+      cache: 'no-store',
       headers: { 'Content-Type': 'application/json' },
       ...options,
     })
@@ -127,7 +129,11 @@ export default function App() {
     return data
   }
 
-  async function refreshAll(filterVal = outcomeFilter) {
+  async function refreshAll(filterVal = outcomeFilter, showNotice = false) {
+    if (showNotice) {
+      setRefreshing(true)
+      setStatusNotice('')
+    }
     try {
       setError('')
       const [h, m, a, r, l] = await Promise.all([
@@ -142,8 +148,18 @@ export default function App() {
       setAudits(a.items || [])
       setReviews(r.items || [])
       setLimitations(l.layers || [])
+      if (showNotice) {
+        const now = new Date().toLocaleTimeString()
+        setStatusNotice(
+          `Dashboard refreshed at ${now} — Total audited: ${m?.total_audits ?? 0}, Pending review: ${m?.review_queue?.PENDING ?? 0}.`
+        )
+      }
     } catch (err) {
       setError(`Backend connection issue: ${err.message}`)
+    } finally {
+      if (showNotice) {
+        setRefreshing(false)
+      }
     }
   }
 
@@ -238,10 +254,10 @@ export default function App() {
           </div>
         </div>
         <div className="actions">
-          <button className="btn btn-secondary" onClick={() => refreshAll()} disabled={busy}>
-            Refresh
+          <button className="btn btn-secondary" onClick={() => refreshAll(outcomeFilter, true)} disabled={busy || refreshing}>
+            {refreshing ? 'Refreshing...' : 'Refresh'}
           </button>
-          <button className="btn" onClick={handleSeedDemo} disabled={busy}>
+          <button className="btn" onClick={handleSeedDemo} disabled={busy || refreshing}>
             Seed 40 Demo Calls
           </button>
         </div>
